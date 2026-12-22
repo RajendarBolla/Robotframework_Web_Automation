@@ -1,8 +1,8 @@
-# Robot Framework Web Automation Portfolio
+# Robot Framework Web Automation
 
 [![Robot Framework CI](https://github.com/RajendarBolla/Robotframework_Web_Automation/actions/workflows/ci.yml/badge.svg)](https://github.com/RajendarBolla/Robotframework_Web_Automation/actions/workflows/ci.yml)
 
-A recruiter-facing SDET portfolio project that demonstrates maintainable browser automation with Robot Framework, SeleniumLibrary, and the Page Object Model.
+Maintainable browser automation with Robot Framework, SeleniumLibrary, and the Page Object Model.
 
 > **Portfolio owner:** Rajendar Bolla  
 > **GitHub:** [github.com/RajendarBolla](https://github.com/RajendarBolla)
