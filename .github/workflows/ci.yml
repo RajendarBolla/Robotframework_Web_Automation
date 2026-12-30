@@ -37,13 +37,17 @@ jobs:
       - name: Dry-run all Robot Framework suites
         run: python -m robot --dryrun --outputdir results/dryrun tests
 
-      - name: Run non-browser utility tests
-        run: python -m robot --listener "allure_robotframework;results/allure-results" --outputdir results/runtime tests/utility_tests.robot
+      - name: Run complete Robot Framework suite
+        id: complete-tests
+        continue-on-error: true
+        run: python -m robot --variable BROWSER:headlesschrome --listener "allure_robotframework;results/allure-results" --outputdir results/runtime tests
 
       - name: Install Allure CLI
+        if: always()
         run: npm install --global allure-commandline@2.35.1
 
       - name: Generate Allure HTML report
+        if: always()
         run: allure generate results/allure-results --clean --output results/allure-report
 
       - name: Upload Allure report
@@ -62,10 +66,14 @@ jobs:
           path: results/
           if-no-files-found: error
 
+      - name: Fail validation when complete tests fail
+        if: always() && steps.complete-tests.outcome == 'failure'
+        run: exit 1
+
   deploy-report:
     name: Deploy Allure report to GitHub Pages
     needs: validate
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    if: always() && needs.validate.result != 'cancelled' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master'))
     runs-on: ubuntu-latest
     environment:
       name: github-pages

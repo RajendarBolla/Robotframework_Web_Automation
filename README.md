@@ -125,8 +125,8 @@ CI validates framework syntax and keyword resolution without depending on live d
 flowchart LR
     Trigger["Master push / PR / manual"] --> Validate["Validate job"]
     Validate --> DryRun["Dry-run all suites"]
-    Validate --> Utility["Run utility suite"]
-    Utility --> Listener["Allure Robot Framework listener"]
+    Validate --> Complete["Run complete suite in headless Chrome"]
+    Complete --> Listener["Allure Robot Framework listener"]
     Listener --> Results["Allure results"]
     Results --> CLI["Allure CLI HTML generation"]
     CLI --> Artifact["GitHub Actions artifact"]
@@ -136,10 +136,10 @@ flowchart LR
 
 The GitHub Actions workflow has two jobs:
 
-1. **validate** uses Python 3.12, installs pinned dependencies, dry-runs every suite, runs deterministic utility tests, and generates Allure HTML.
+1. **validate** uses Python 3.12, installs pinned dependencies, dry-runs every suite, runs every suite in headless Chrome, and generates Allure HTML.
 2. **deploy-report** runs on a master push or manual dispatch, downloads the validated Allure report artifact, and deploys it to GitHub Pages.
 
-Pull requests run validation and report generation but do not deploy. Live browser suites remain local because public demo applications can be unavailable or change independently.
+Pull requests run validation and report generation but do not deploy. A master push or manual dispatch runs the complete suite and deploys the report to GitHub Pages. Public demo applications can be unavailable or change independently, so complete-suite failures remain visible in the Allure report and job status.
 
 To make the Allure report URL visible:
 

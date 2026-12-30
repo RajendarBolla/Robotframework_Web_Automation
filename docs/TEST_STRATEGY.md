@@ -51,7 +51,7 @@ those controls are intentionally not fabricated or asserted.
 
 CI performs deterministic validation and runtime utility checks. Live browser execution is intentionally separated because public demo sites may be unavailable or changed by third parties.
 
-GitHub Actions CI/CD publishes Robot Framework output and Allure results as workflow artifacts. A master push or manual workflow run deploys the Allure HTML report to GitHub Pages. Live browser suites remain local.
+GitHub Actions CI/CD runs every Robot Framework suite in headless Chrome, publishes Robot Framework output and Allure results as workflow artifacts, and deploys the Allure HTML report to GitHub Pages on a master push or manual workflow run. Complete-suite failures remain visible in the report and job status.
 
 ## Future Enhancements
 
