@@ -7,6 +7,12 @@ on:
 
 permissions:
   contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: github-pages
+  cancel-in-progress: false
 
 jobs:
   validate:
@@ -32,7 +38,21 @@ jobs:
         run: python -m robot --dryrun --outputdir results/dryrun tests
 
       - name: Run non-browser utility tests
-        run: python -m robot --outputdir results/runtime tests/utility_tests.robot
+        run: python -m robot --listener "allure_robotframework;results/allure-results" --outputdir results/runtime tests/utility_tests.robot
+
+      - name: Install Allure CLI
+        run: npm install --global allure-commandline@2.35.1
+
+      - name: Generate Allure HTML report
+        run: allure generate results/allure-results --clean --output results/allure-report
+
+      - name: Upload Allure report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: allure-report
+          path: results/allure-report/
+          if-no-files-found: error
 
       - name: Upload Robot Framework reports
         if: always()
@@ -41,3 +61,31 @@ jobs:
           name: robot-framework-reports
           path: results/
           if-no-files-found: error
+
+  deploy-report:
+    name: Deploy Allure report to GitHub Pages
+    needs: validate
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Download validated Allure report
+        uses: actions/download-artifact@v4
+        with:
+          name: allure-report
+          path: results/allure-report/
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: results/allure-report/
+
+      - name: Deploy Allure report
+        id: deployment
+        uses: actions/deploy-pages@v4

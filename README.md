@@ -43,8 +43,7 @@ resources/
   page_objects/                Page locators and business-level page keywords
   keywords/                    Shared browser lifecycle and Selenium keywords
   variables/                  URLs, credentials, browser, and timeout settings
-.github/workflows/ci.yml       Continuous validation
-azure-pipelines.yml            Azure CI/CD and Allure report delivery
+.github/workflows/ci.yml       GitHub Actions CI/CD and Allure report delivery
 requirements.txt               Reproducible Python dependencies
 ```
 
@@ -120,32 +119,40 @@ The GitHub Actions workflow:
 
 CI validates framework syntax and keyword resolution without depending on live demo websites. Browser suites remain available for local or dedicated browser environments.
 
-### Azure CI/CD architecture
+### GitHub Actions CI/CD architecture
 
 ```mermaid
 flowchart LR
-    Trigger["Master push / PR"] --> Validate["Validate stage"]
+    Trigger["Master push / PR / manual"] --> Validate["Validate job"]
     Validate --> DryRun["Dry-run all suites"]
     Validate --> Utility["Run utility suite"]
     Utility --> Listener["Allure Robot Framework listener"]
     Listener --> Results["Allure results"]
     Results --> CLI["Allure CLI HTML generation"]
-    CLI --> Artifact["Azure build artifact"]
-    Optional["Optional live browser suites"] --> Listener
-    Validate --> Optional
+    CLI --> Artifact["GitHub Actions artifact"]
+    CLI --> Pages["GitHub Pages deployment"]
+    Master["Master push / manual only"] --> Pages
 ```
 
-The Azure pipeline has two stages:
+The GitHub Actions workflow has two jobs:
 
-1. **Validate** uses Python 3.12, installs pinned dependencies, dry-runs every suite, and runs deterministic utility tests.
-2. **Publish** generates an Allure HTML report from Allure listener results and publishes Robot Framework output, Allure results, and the generated HTML report as an Azure build artifact.
+1. **validate** uses Python 3.12, installs pinned dependencies, dry-runs every suite, runs deterministic utility tests, and generates Allure HTML.
+2. **deploy-report** runs on a master push or manual dispatch, downloads the validated Allure report artifact, and deploys it to GitHub Pages.
 
-Live browser suites are opt-in through the `runBrowserTests` pipeline parameter because public demo applications can be unavailable or change independently. The pipeline's CD boundary is report artifact delivery; this repository has no application deployment target.
+Pull requests run validation and report generation but do not deploy. Live browser suites remain local because public demo applications can be unavailable or change independently.
+
+To make the Allure report URL visible:
+
+1. Open the repository on GitHub.
+2. Go to **Settings > Pages**.
+3. Set **Source** to **GitHub Actions**.
+4. Run the workflow from the **Actions** tab, or push to `master`.
+5. Open the successful **Deploy Allure report to GitHub Pages** job and use its `github-pages` environment URL.
 
 The pipeline architecture follows:
 
 ```text
-Azure trigger -> Python setup -> dependency install -> validation/test
+GitHub trigger -> Python setup -> dependency install -> validation/test
              -> Allure results -> Allure HTML -> build artifact
 ```
 

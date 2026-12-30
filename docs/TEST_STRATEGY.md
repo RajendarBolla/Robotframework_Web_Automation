@@ -51,7 +51,7 @@ those controls are intentionally not fabricated or asserted.
 
 CI performs deterministic validation and runtime utility checks. Live browser execution is intentionally separated because public demo sites may be unavailable or changed by third parties.
 
-Azure CI/CD publishes Robot Framework output, Allure results, and an Allure HTML report as a build artifact. Live browser suites remain opt-in.
+GitHub Actions CI/CD publishes Robot Framework output and Allure results as workflow artifacts. A master push or manual workflow run deploys the Allure HTML report to GitHub Pages. Live browser suites remain local.
 
 ## Future Enhancements
 
