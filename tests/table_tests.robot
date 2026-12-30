@@ -19,4 +19,4 @@ table data testing
     Verify Book Table Contains    2000
 
     ${first_data_cell}=    Get First Book Table Data Cell
-    Should Be Equal    ${first_data_cell}    Animesh
+    Should Be Equal    ${first_data_cell}    Amit

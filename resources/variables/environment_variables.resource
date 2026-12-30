@@ -17,3 +17,7 @@ ${TESTAUTOMATIONPRACTICE_URL}    https://testautomationpractice.blogspot.com/
 ${WINDOWS_PRACTICE_URL}          https://demo.automationtesting.in/Windows.html
 ${TABLE_SORT_URL}                https://the-internet.herokuapp.com/tables
 ${NOPCOMMERCE_URL}               https://demo.nopcommerce.com/
+
+${BASE_URL}                      https://www.saucedemo.com
+${SAUCE_USERNAME}                visual_user
+${SAUCE_PASSWORD}                secret_sauce

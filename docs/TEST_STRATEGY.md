@@ -22,7 +22,14 @@ Utility tests run normally in CI. They validate Robot Framework control flow, li
 
 ### Browser validation
 
-Browser suites run locally or in a browser-enabled environment. They cover login, form submission, alerts, windows, tables, sorting, and timeout behavior.
+Browser suites run locally or in a browser-enabled environment. They cover login,
+form submission, alerts, windows, tables, sorting, timeout behavior, and a
+Sauce Demo purchase flow.
+
+The Sauce Demo suite validates visible/enabled controls, exact product lookup,
+cart state, checkout form values, order summary values, and order completion.
+Sauce Demo has no search field, checkbox control, or invoice date field, so
+those controls are intentionally not fabricated or asserted.
 
 ## Maintainability
 
@@ -44,10 +51,11 @@ Browser suites run locally or in a browser-enabled environment. They cover login
 
 CI performs deterministic validation and runtime utility checks. Live browser execution is intentionally separated because public demo sites may be unavailable or changed by third parties.
 
+Azure CI/CD publishes Robot Framework output, Allure results, and an Allure HTML report as a build artifact. Live browser suites remain opt-in.
+
 ## Future Enhancements
 
 - Add a headless browser smoke suite for CI
 - Add screenshot capture on failure
 - Add test data variants for negative and validation scenarios
 - Add retry policy only for known transient infrastructure failures
-- Add Allure or another reporting integration

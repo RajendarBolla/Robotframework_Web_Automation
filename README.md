@@ -30,7 +30,8 @@ Maintainable browser automation with Robot Framework, SeleniumLibrary, and the P
 | Table sorting | 1 | Table interaction and row validation |
 | nopCommerce | 1 | Selenium timeout configuration |
 | Utility scenarios | 3 | List sorting, loop control, Robot Framework tags |
-| **Total** | **13** | |
+| Sauce Demo | 6 | Login, product lookup, cart, checkout, order placement, invoice summary validation |
+| **Total** | **19** | |
 
 The live tests use public demo applications. Their availability and UI can change independently of this repository.
 
@@ -43,6 +44,7 @@ resources/
   keywords/                    Shared browser lifecycle and Selenium keywords
   variables/                  URLs, credentials, browser, and timeout settings
 .github/workflows/ci.yml       Continuous validation
+azure-pipelines.yml            Azure CI/CD and Allure report delivery
 requirements.txt               Reproducible Python dependencies
 ```
 
@@ -100,6 +102,12 @@ Run one suite:
 python -m robot --outputdir results tests\orange_hrm_login_tests.robot
 ```
 
+Run the Sauce Demo flow:
+
+```powershell
+python -m robot --outputdir results tests\sauce_demo_tests.robot
+```
+
 ## Continuous Integration
 
 The GitHub Actions workflow:
@@ -112,6 +120,35 @@ The GitHub Actions workflow:
 
 CI validates framework syntax and keyword resolution without depending on live demo websites. Browser suites remain available for local or dedicated browser environments.
 
+### Azure CI/CD architecture
+
+```mermaid
+flowchart LR
+    Trigger["Master push / PR"] --> Validate["Validate stage"]
+    Validate --> DryRun["Dry-run all suites"]
+    Validate --> Utility["Run utility suite"]
+    Utility --> Listener["Allure Robot Framework listener"]
+    Listener --> Results["Allure results"]
+    Results --> CLI["Allure CLI HTML generation"]
+    CLI --> Artifact["Azure build artifact"]
+    Optional["Optional live browser suites"] --> Listener
+    Validate --> Optional
+```
+
+The Azure pipeline has two stages:
+
+1. **Validate** uses Python 3.12, installs pinned dependencies, dry-runs every suite, and runs deterministic utility tests.
+2. **Publish** generates an Allure HTML report from Allure listener results and publishes Robot Framework output, Allure results, and the generated HTML report as an Azure build artifact.
+
+Live browser suites are opt-in through the `runBrowserTests` pipeline parameter because public demo applications can be unavailable or change independently. The pipeline's CD boundary is report artifact delivery; this repository has no application deployment target.
+
+The pipeline architecture follows:
+
+```text
+Azure trigger -> Python setup -> dependency install -> validation/test
+             -> Allure results -> Allure HTML -> build artifact
+```
+
 ## Engineering Decisions
 
 - **Page Object Model:** Keeps locators and UI mechanics out of test cases.
@@ -121,6 +158,11 @@ CI validates framework syntax and keyword resolution without depending on live d
 - **Pinned dependencies:** Gives repeatable installs and CI behavior.
 - **Dry-run CI:** Catches missing resources, invalid keywords, and parsing errors on every push.
 - **Test setup/teardown:** Ensures browser cleanup after every test.
+- **Sauce Demo flow:** Covers login, product lookup, cart, checkout, order placement, and order summary validation.
+
+Sauce Demo does not expose a search field, checkbox control, or invoice date field.
+The suite therefore validates product lookup by exact name, enabled/visible UI state,
+and the order summary values that are available on the site.
 
 ## Project Status and Scope
 

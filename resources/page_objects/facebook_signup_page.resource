@@ -2,15 +2,15 @@
 Resource    ../keywords/browser_keywords.resource
 
 *** Variables ***
-${FACEBOOK_FIRST_NAME_FIELD}       name:first_name
-${FACEBOOK_LAST_NAME_FIELD}        name:last_name
-${FACEBOOK_MOBILE_FIELD}           name:reg_email__
-${FACEBOOK_PASSWORD_FIELD}         name:reg_passwd__
-${FACEBOOK_DAY_FIELD}              name:birthday_day
-${FACEBOOK_MONTH_FIELD}            name:birthday_month
-${FACEBOOK_YEAR_FIELD}             name:birthday_year
-${FACEBOOK_GENDER_FIELD}           xpath://input[@value="2"]
-${FACEBOOK_SUBMIT_BUTTON}          name:websubmit
+${FACEBOOK_FIRST_NAME_FIELD}       css:input[autocomplete="given-name"]
+${FACEBOOK_LAST_NAME_FIELD}        css:input[autocomplete="family-name"]
+${FACEBOOK_MOBILE_FIELD}           css:input[autocomplete="email"]
+${FACEBOOK_PASSWORD_FIELD}         css:input[autocomplete="new-password"]
+${FACEBOOK_DAY_FIELD}              xpath://div[@role="combobox" and @aria-label="Select day"]
+${FACEBOOK_MONTH_FIELD}            xpath://div[@role="combobox" and @aria-label="Select month"]
+${FACEBOOK_YEAR_FIELD}             xpath://div[@role="combobox" and @aria-label="Select year"]
+${FACEBOOK_GENDER_FIELD}           xpath://div[@role="combobox" and @aria-label="Gender"]
+${FACEBOOK_SUBMIT_BUTTON}          xpath://div[@role="button" and .//span[normalize-space(.)="Submit"]]
 
 *** Keywords ***
 Open Facebook Signup Page
@@ -27,8 +27,16 @@ Submit Facebook Signup
     Input Text    ${FACEBOOK_LAST_NAME_FIELD}    ${last_name}
     Input Text    ${FACEBOOK_MOBILE_FIELD}    ${mobile}
     Input Text    ${FACEBOOK_PASSWORD_FIELD}    ${password}
-    Select From List By Label    ${FACEBOOK_DAY_FIELD}    22
-    Select From List By Index    ${FACEBOOK_MONTH_FIELD}    9
-    Select From List By Label    ${FACEBOOK_YEAR_FIELD}    1997
-    Click Element    ${FACEBOOK_GENDER_FIELD}
-    Click Button    ${FACEBOOK_SUBMIT_BUTTON}
+    Select Facebook Custom Option    ${FACEBOOK_DAY_FIELD}    22
+    Select Facebook Custom Option    ${FACEBOOK_MONTH_FIELD}    October
+    Select Facebook Custom Option    ${FACEBOOK_YEAR_FIELD}    1997
+    Select Facebook Custom Option    ${FACEBOOK_GENDER_FIELD}    Female
+    Click Element    ${FACEBOOK_SUBMIT_BUTTON}
+
+Select Facebook Custom Option
+    [Arguments]    ${field}    ${option}
+    Click Element    ${field}
+    ${option_locator}=    Set Variable
+    ...    xpath://div[@role="option" and normalize-space(.)="${option}"]
+    Wait Until Element Is Visible    ${option_locator}
+    Click Element    ${option_locator}
