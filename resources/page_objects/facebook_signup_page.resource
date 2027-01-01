@@ -10,7 +10,7 @@ ${FACEBOOK_DAY_FIELD}              xpath://div[@role="combobox" and @aria-label=
 ${FACEBOOK_MONTH_FIELD}            xpath://div[@role="combobox" and @aria-label="Select month"]
 ${FACEBOOK_YEAR_FIELD}             xpath://div[@role="combobox" and @aria-label="Select year"]
 ${FACEBOOK_GENDER_FIELD}           xpath://div[@role="combobox" and @aria-label="Gender"]
-${FACEBOOK_SUBMIT_BUTTON}          xpath://div[@role="button" and .//span[normalize-space(.)="Submit"]]
+${FACEBOOK_SUBMIT_BUTTON}          xpath://*[(self::button or @role="button") and normalize-space(.)="Submit"]
 
 *** Keywords ***
 Open Facebook Signup Page
@@ -35,6 +35,7 @@ Submit Facebook Signup
 
 Select Facebook Custom Option
     [Arguments]    ${field}    ${option}
+    Wait Until Element Is Visible    ${field}
     Click Element    ${field}
     ${option_locator}=    Set Variable
     ...    xpath://div[@role="option" and normalize-space(.)="${option}"]

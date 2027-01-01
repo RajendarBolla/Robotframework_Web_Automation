@@ -2,7 +2,7 @@
 Resource    ../keywords/browser_keywords.resource
 
 *** Variables ***
-${PRACTICE_ALERT_BUTTON}        xpath://*[@id="HTML9"]/div[1]/button[2]
+${PRACTICE_ALERT_BUTTON}        id:confirmBtn
 ${PRACTICE_BOOK_TABLE}          xpath://table[@name="BookTable"]
 ${PRACTICE_BOOK_TABLE_ROWS}     xpath://table[@name="BookTable"]/tbody/tr
 ${PRACTICE_BOOK_TABLE_HEADERS}    xpath://table[@name="BookTable"]/tbody/tr/th
