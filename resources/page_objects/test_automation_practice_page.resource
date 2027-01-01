@@ -11,7 +11,7 @@ ${PRACTICE_FIRST_DATA_CELL}     xpath://table[@name="BookTable"]/tbody/tr/td[2]
 *** Keywords ***
 Open Test Automation Practice Page
     Open Browser For Test    ${TESTAUTOMATIONPRACTICE_URL}
-    Wait Until Element Is Visible    ${PRACTICE_ALERT_BUTTON}
+    Wait Until Element Is Visible    ${PRACTICE_ALERT_BUTTON}    30s
 
 Trigger Confirmation Alert
     Click Element    ${PRACTICE_ALERT_BUTTON}
